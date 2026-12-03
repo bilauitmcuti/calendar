@@ -11,11 +11,24 @@ export const HOMEPAGE_OG_IMAGE_ALT = 'Bila UiTM Cuti - Academic Calendar';
 
 export const HOMEPAGE_SEO_TITLE = 'Bila UiTM Cuti - Kalendar Akademik';
 export const HOMEPAGE_SEO_DESCRIPTION =
-  'Kalendar akademik UiTM 2027 (Kumpulan A & B): tarikh kuliah, cuti pertengahan semester, peperiksaan akhir dan cuti semester. Dikemas kini mengikut takwim rasmi HEA UiTM.';
+  'Kalendar akademik UiTM 2027 interaktif. Lihat jadual pendaftaran, kuliah, peperiksaan, dan cuti semester.';
 
 export const HOMEPAGE_LIST_SEO_TITLE = 'Bila UiTM Cuti - Senarai Kalendar Akademik';
 export const HOMEPAGE_LIST_SEO_DESCRIPTION =
-  'Senarai tarikh kalendar akademik UiTM 2027 untuk semua program — pendaftaran, kuliah, peperiksaan, dan cuti mengikut sesi.';
+  'Paparan senarai kalendar akademik UiTM untuk semua program. Semak tarikh pendaftaran, kuliah, peperiksaan, dan cuti mengikut sesi.';
+
+/** Shared brand terms. A page that sets keywords replaces this list, so include it there too. */
+export const SEO_KEYWORDS_BASE = [
+  'Bila UiTM Cuti',
+  'UiTM',
+  'Universiti Teknologi MARA',
+  'kalendar akademik UiTM',
+  'UiTM academic calendar',
+] as const;
+
+export function calendarKeywords(extra: readonly string[] = []): string[] {
+  return [...SEO_KEYWORDS_BASE, ...extra];
+}
 
 /** Crawlable H2s in the hidden SEO block. Year stays here, not in the page title. */
 export const HOMEPAGE_SEO_SUBHEADINGS = [

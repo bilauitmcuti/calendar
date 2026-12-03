@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { calendarKeywords } from '@/lib/page-seo';
 
 export const metadata: Metadata = {
   title: 'Download Bila UiTM Cuti',
+  keywords: calendarKeywords(['muat turun', 'UiTM calendar PWA']),
   description:
     'Install Bila UiTM Cuti as a Progressive Web App or save it as a browser bookmark for quick access to the UiTM academic calendar.',
   robots: { index: false, follow: true },
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
         url: 'https://bilauitmcuti.com/og/download.png',
         width: 1200,
         height: 630,
-        alt: 'Plan It. Save It. Share It. — Bila UiTM Cuti',
+        alt: 'Plan It. Save It. Share It. - Bila UiTM Cuti',
       },
     ],
   },

@@ -12,9 +12,10 @@ import {
   getProgramPageTitle,
   getProgramSeoDescription,
 } from "@/lib/program-seo";
-import { isValidProgramRoute } from "@/lib/route-utils";
+import { getProgramDisplayName, isValidProgramRoute } from "@/lib/route-utils";
 import { monthCalendarSeoFromPath } from "@/lib/month-routes";
 import {
+  calendarKeywords,
   HOMEPAGE_LIST_SEO_DESCRIPTION,
   HOMEPAGE_LIST_SEO_TITLE,
   HOMEPAGE_SEO_DESCRIPTION,
@@ -133,6 +134,22 @@ export function resolveCalendarSeoFromPathname(pathname: string): CalendarPageSe
   return resolveCalendarSeoContent(viewMode, programSlug);
 }
 
+export function keywordsForCalendarRoute(
+  viewMode: "grid" | "list",
+  programSlug?: string
+): string[] {
+  if (programSlug && isValidProgramRoute(programSlug)) {
+    const name = getProgramDisplayName(programSlug);
+    return viewMode === "list"
+      ? calendarKeywords([`senarai kalendar ${name}`, `${name} calendar list`])
+      : calendarKeywords([`kalendar ${name} UiTM`, `${name} academic calendar`]);
+  }
+  if (viewMode === "list") {
+    return calendarKeywords(["senarai kalendar akademik UiTM", "UiTM academic calendar list"]);
+  }
+  return calendarKeywords(["kalendar akademik 2027", "cuti semester UiTM", "jadual akademik UiTM"]);
+}
+
 export function buildCalendarPageMetadata(options: CalendarSeoOptions): Metadata {
   const { pathname, viewMode, programSlug } = options;
   const params = toURLSearchParams(options.searchParams);
@@ -149,6 +166,7 @@ export function buildCalendarPageMetadata(options: CalendarSeoOptions): Metadata
   const metadata: Metadata = {
     title,
     description,
+    keywords: keywordsForCalendarRoute(viewMode, programSlug),
     alternates: { canonical },
     openGraph: {
       siteName: "Bila UiTM Cuti",

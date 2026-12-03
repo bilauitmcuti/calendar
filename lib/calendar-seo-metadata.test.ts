@@ -33,7 +33,7 @@ describe("resolveCalendarSeoFromPathname", () => {
     const grid = resolveCalendarSeoFromPathname("/bachelor");
     const list = resolveCalendarSeoFromPathname("/bachelor/list");
     expect(grid.description).not.toBe(list.description);
-    expect(grid.description).toContain("Sarjana Muda");
+    expect(grid.description).toContain("Bachelor");
     expect(list.description).toContain("Senarai");
   });
 
@@ -53,7 +53,21 @@ describe("resolveCalendarSeoFromPathname", () => {
     const grid = resolveCalendarSeoFromPathname("/");
     const list = resolveCalendarSeoFromPathname("/list");
     expect(grid.description).not.toBe(list.description);
-    expect(list.description).toContain("Senarai");
+    expect(list.description).toContain("senarai");
+  });
+
+  it("sets different keywords for /, /list, and /bachelor", () => {
+    const home = buildCalendarPageMetadata({ pathname: "/", viewMode: "grid" });
+    const list = buildCalendarPageMetadata({ pathname: "/list", viewMode: "list" });
+    const bachelor = buildCalendarPageMetadata({
+      pathname: "/bachelor",
+      viewMode: "grid",
+      programSlug: "bachelor",
+    });
+    expect(home.keywords).toContain("cuti semester UiTM");
+    expect(home.keywords).not.toContain("senarai kalendar akademik UiTM");
+    expect(list.keywords).toContain("senarai kalendar akademik UiTM");
+    expect(bachelor.keywords).toContain("Bachelor academic calendar");
   });
 });
 

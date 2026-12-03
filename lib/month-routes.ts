@@ -88,7 +88,6 @@ export interface MonthCalendarSeo {
 export function monthCalendarSeo(program: ProgramValue, view: MonthView): MonthCalendarSeo {
   const label = monthProgramLabel(program);
   const pathname = getMonthRoutePath(program, view);
-  const audience = program === "All" ? "semua program" : label;
   const title =
     view === "upcoming"
       ? program === "All"
@@ -100,11 +99,11 @@ export function monthCalendarSeo(program: ProgramValue, view: MonthView): MonthC
   const description =
     view === "upcoming"
       ? program === "All"
-        ? "Senarai tarikh kalendar akademik UiTM 2027 untuk semua program — pendaftaran, kuliah, peperiksaan, dan cuti mengikut sesi."
-        : `Senarai tarikh kalendar akademik UiTM 2027 untuk ${audience}. Semak pendaftaran, kuliah, peperiksaan, dan cuti mengikut sesi.`
+        ? "Paparan senarai bulan kalendar akademik UiTM 2027 untuk semua program. Semak tarikh pendaftaran, kuliah, peperiksaan, dan cuti mengikut sesi."
+        : `Paparan senarai bulan kalendar akademik UiTM 2027 untuk ${label}. Semak tarikh pendaftaran, kuliah, peperiksaan, dan cuti mengikut sesi.`
       : program === "All"
-        ? "Paparan bulan kalendar akademik UiTM 2027 (Kumpulan A & B): tarikh kuliah, cuti pertengahan semester, peperiksaan akhir, dan cuti umum. Dikemas kini mengikut takwim rasmi HEA UiTM."
-        : `Paparan bulan kalendar akademik UiTM 2027 untuk ${audience}. Semak tarikh kuliah, cuti pertengahan semester, peperiksaan, pendaftaran, dan cuti umum.`;
+        ? "Paparan bulan kalendar akademik UiTM 2027. Semak tarikh kuliah, peperiksaan, dan cuti."
+        : `Paparan bulan kalendar akademik UiTM 2027 untuk ${label}. Semak tarikh kuliah, peperiksaan, dan cuti.`;
   return {
     title,
     description,

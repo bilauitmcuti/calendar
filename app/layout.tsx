@@ -10,7 +10,7 @@ import './globals.css'
 import { GeistSans } from "geist/font/sans"
 import { GeistMono } from "geist/font/mono"
 import { cn } from "@/lib/utils"
-import { buildSiteNavigationSchemaElements, HOMEPAGE_SEO_DESCRIPTION } from '@/lib/page-seo'
+import { buildSiteNavigationSchemaElements, HOMEPAGE_SEO_DESCRIPTION, SEO_KEYWORDS_BASE } from '@/lib/page-seo'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://bilauitmcuti.com'),
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     'site_name': 'Bila UiTM Cuti',
   },
   description: HOMEPAGE_SEO_DESCRIPTION,
-  keywords: ['UiTM', 'academic calendar', 'registration', 'examination', 'lectures', 'holidays', 'Malaysia', 'Universiti Teknologi MARA', 'UiTM student app', 'Bila UiTM Cuti', 'Cuti UiTM', 'Jadual UiTM', 'Kalendar UiTM', 'Kalendar Akademik UiTM', 'Academic Calendar UiTM', 'jadual akademik UiTM', 'cuti semester UiTM', 'tarikh peperiksaan UiTM', 'tarikh pendaftaran UiTM', 'kuliah UiTM', 'uitm cuti', 'uitm cuti bila', 'bila cuti uitm', 'kalendar akademik 2027', 'jadual akademik uitm 2027', 'cuti uitm 2027', 'kalendar uitm 2027', 'uitm calendar 2027', 'kalendar cuti uitm'],
+  keywords: [...SEO_KEYWORDS_BASE],
   generator: 'Next.js',
   manifest: '/manifest.json',
   authors: [

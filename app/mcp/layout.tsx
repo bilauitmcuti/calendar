@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { calendarKeywords } from '@/lib/page-seo';
 
 const MCP_PAGE_TITLE = 'MCP Server - Kalendar Akademik UiTM';
 const MCP_PAGE_DESCRIPTION =
@@ -7,6 +8,7 @@ const MCP_PAGE_DESCRIPTION =
 export const metadata: Metadata = {
   title: MCP_PAGE_TITLE,
   description: MCP_PAGE_DESCRIPTION,
+  keywords: calendarKeywords(['pelayan MCP', 'UiTM calendar MCP']),
   alternates: {
     canonical: 'https://bilauitmcuti.com/mcp',
   },

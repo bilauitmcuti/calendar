@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { calendarKeywords } from '@/lib/page-seo';
 
 export const metadata: Metadata = {
   title: 'Send Feedback',
   description:
-    'Send feedback, bug reports, and suggestions for Bila UiTM Cuti — the interactive UiTM academic calendar.',
+    'Send feedback, bug reports, and suggestions for Bila UiTM Cuti - the interactive UiTM academic calendar.',
+  keywords: calendarKeywords(['maklum balas', 'UiTM calendar feedback']),
   robots: { index: false, follow: true },
   alternates: {
     canonical: 'https://bilauitmcuti.com/feedback',

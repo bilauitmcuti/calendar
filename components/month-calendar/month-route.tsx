@@ -2,8 +2,14 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { loadMonthCalendar } from "@/lib/month-calendar-load";
 import type { MonthView } from "@/lib/month-routes";
-import { monthCalendarSeo, monthProgramFromSlug, parseMonthSearch } from "@/lib/month-routes";
-import { HOMEPAGE_OG_IMAGE_ALT } from "@/lib/page-seo";
+import type { ProgramValue } from "@/lib/route-utils";
+import {
+  monthCalendarSeo,
+  monthProgramFromSlug,
+  monthProgramLabel,
+  parseMonthSearch,
+} from "@/lib/month-routes";
+import { calendarKeywords, HOMEPAGE_OG_IMAGE_ALT } from "@/lib/page-seo";
 import { MonthPage } from "@/components/month-calendar/month-page";
 
 interface MonthRouteProps {
@@ -15,6 +21,18 @@ interface MonthRouteProps {
 function firstParam(value: string | string[] | undefined): string | undefined {
   if (Array.isArray(value)) return value[0];
   return value;
+}
+
+function monthRouteKeywords(program: ProgramValue, view: MonthView): string[] {
+  if (program === "All") {
+    return view === "upcoming"
+      ? calendarKeywords(["senarai bulan UiTM", "UiTM upcoming calendar"])
+      : calendarKeywords(["kalendar bulan UiTM", "UiTM monthly calendar"]);
+  }
+  const label = monthProgramLabel(program);
+  return view === "upcoming"
+    ? calendarKeywords([`senarai bulan ${label}`, `${label} upcoming calendar`])
+    : calendarKeywords([`kalendar bulan ${label}`, `${label} monthly calendar`]);
 }
 
 export async function monthRouteMetadata({
@@ -30,6 +48,7 @@ export async function monthRouteMetadata({
   return {
     title: seo.title,
     description: seo.description,
+    keywords: monthRouteKeywords(program ?? "All", view),
     alternates: { canonical: seo.canonical },
     robots: {
       index: true,
