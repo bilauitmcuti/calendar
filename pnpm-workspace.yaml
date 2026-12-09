@@ -18,7 +18,8 @@ overrides:
   cookie: 0.7.2
   "brace-expansion@<1.1.22": 1.1.22
   "brace-expansion@>=2.0.0 <2.1.8": 2.1.8
-  "brace-expansion@>=4.0.0 <5.0.12": 5.0.12
+  # Leave 5.x alone. ^5.0.2 and ^5.0.12 already include patched 5.0.13 and 5.1.x
+  # (GHSA-6jwq-xf8q-xcwh). A selector below 5.0.13 replaces those requests with 5.0.12.
   "sharp@<0.35.5": 0.35.6
   # Miniflare 3 and the Vercel CLI ask for undici 5, which has no patched release.
   # This repo already ran those packages on undici 7.
