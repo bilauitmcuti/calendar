@@ -15,6 +15,7 @@ const MCP_SERVER_URL = 'https://mcp.bilauitmcuti.com/mcp';
 const GROK_BOT_ADD_PROMPT = `Add this MCP server: ${MCP_SERVER_URL}`;
 const DOCS_MCP_SEARCH_URL = 'https://docs.bilauitmcuti.com/mcp';
 const MCP_DOCS_URL = 'https://docs.bilauitmcuti.com/mcp-server';
+const CLAUDE_DIRECTORY_URL = 'https://claude.ai/directory/bilauitmcuti';
 
 export default function McpPage() {
   const router = useRouter();
@@ -89,7 +90,10 @@ export default function McpPage() {
           </div>
           <p>
             Connect Claude, Grok, Cursor, or your code editor to read-only UiTM calendar and Malaysia public holiday
-            data. The first time you connect, allow access when your app asks.
+            data. The first time you connect, your app asks you to sign in with Google.
+          </p>
+          <p>
+            The data is unofficial. Check any date that matters before you rely on it.
           </p>
 
           <h2>Server address</h2>
@@ -113,14 +117,24 @@ export default function McpPage() {
             </Button>
           </div>
           <p>
-            This is a hosted online server. The first time you use it, your app opens a browser so you can allow
-            access.
+            The server is hosted, so there is nothing to install. Claude users can skip the address and add Bila
+            UiTM Cuti from the Claude Directory instead.
           </p>
+          <div className="not-typeset mt-[var(--typeset-flow)]">
+            <Button
+              render={<a href={CLAUDE_DIRECTORY_URL} target="_blank" rel="noopener noreferrer" />}
+              nativeButton={false}
+            >
+              Add to Claude
+            </Button>
+          </div>
 
           <h2>Get started in three steps</h2>
           <ol>
-            <li>Add the server address above in your AI app or editor.</li>
-            <li>Allow access when prompted, then refresh or restart so the calendar tools appear.</li>
+            <li>
+              In Claude, add Bila UiTM Cuti from the Claude Directory. In other apps, add the server address above.
+            </li>
+            <li>Sign in with Google when prompted, then refresh or restart so the calendar tools appear.</li>
             <li>Try a question, for example: &ldquo;List Malaysia public holidays in Selangor for 2026.&rdquo;</li>
           </ol>
           <p>
@@ -137,22 +151,25 @@ export default function McpPage() {
             <code>{DOCS_MCP_SEARCH_URL}</code> for finding help articles. That one does not load calendar tools.
           </p>
 
-          <h2>Claude on the web</h2>
+          <h2>Claude</h2>
+          <p>
+            Bila UiTM Cuti is in the Claude Directory. Add it once and it works in Claude on the web, desktop, and
+            mobile.
+          </p>
           <ol>
             <li>
-              Open Settings → Connectors, or tap <strong>+</strong> in chat → Connectors, then{' '}
-              <strong>Add custom connector</strong>.
+              Open{' '}
+              <a href={CLAUDE_DIRECTORY_URL} target="_blank" rel="noopener noreferrer">
+                Bila UiTM Cuti in the Claude Directory
+              </a>{' '}
+              and connect it.
             </li>
-            <li>
-              Name it <strong>Bila UiTM Cuti</strong>, paste the server address, and when Claude asks how to log in,
-              choose sign-in (OAuth), not &ldquo;no login&rdquo;.
-            </li>
-            <li>Turn on Bila UiTM Cuti in chat and allow access in the browser.</li>
+            <li>Sign in with Google when asked.</li>
+            <li>Turn on Bila UiTM Cuti under Connectors in chat.</li>
           </ol>
           <p>
-            If you added the connector earlier without sign-in, delete it and add it again, then allow access when
-            asked.
-            Turning it off is not enough.
+            If you added the server earlier as a custom connector, delete that one so you only have the directory
+            version.
           </p>
 
           <h2>Grok on the web</h2>
@@ -202,12 +219,20 @@ export default function McpPage() {
           <h2>Cursor, VS Code, and other apps</h2>
           <p>
             Cursor, Claude Code, VS Code, Codex, and OpenCode all use the same server address. Each app has its own
-            config file or command. If you use Cursor, the full guide includes one extra line in the settings file
-            so sign-in works. Step-by-step setup for every app is in the{' '}
+            config file or command. Cursor needs one extra <code>CLIENT_ID</code> line in its settings file, or
+            sign-in fails before Google opens. Step-by-step setup for every app is in the{' '}
             <a href={MCP_DOCS_URL} target="_blank" rel="noopener noreferrer">
               MCP server guide
             </a>
             .
+          </p>
+
+          <h2>Sign-in and limits</h2>
+          <p>
+            Any Google account works. Accounts on <code>@student.uitm.edu.my</code> get 120 requests a minute. Other
+            accounts get 10 requests every 10 seconds. The server keeps your email, name, and encrypted sign-in
+            tokens. To delete them, email{' '}
+            <a href="mailto:hello@bilauitmcuti.com">hello@bilauitmcuti.com</a>.
           </p>
 
           <h2>Questions you can ask</h2>
@@ -234,12 +259,24 @@ export default function McpPage() {
               Cursor users should follow the Cursor section in the full guide.
             </li>
             <li>
-              <strong>Claude says no login needed:</strong> Delete the connector and add it again, choose sign-in, and
-              allow access.
+              <strong>Claude says no sign-in needed:</strong> You still have an old custom connector. Delete it and add
+              Bila UiTM Cuti from the{' '}
+              <a href={CLAUDE_DIRECTORY_URL} target="_blank" rel="noopener noreferrer">
+                Claude Directory
+              </a>
+              .
+            </li>
+            <li>
+              <strong>Cursor says it does not support dynamic client registration:</strong> Add the{' '}
+              <code>CLIENT_ID</code> line from the full guide, quit Cursor, and connect again.
             </li>
             <li>
               <strong>Works in one app but not another:</strong> Each app stores its own sign-in. Set up each one
               separately.
+            </li>
+            <li>
+              <strong>Rate limited (429):</strong> Wait the number of seconds in <code>Retry-After</code>, then try
+              again.
             </li>
           </ul>
           <p>
@@ -252,7 +289,7 @@ export default function McpPage() {
 
           <h2>Full guide</h2>
           <p>
-            Config files, privacy policy, and terms of use:{' '}
+            Config files for every app, the tool list, privacy policy, and terms of use:{' '}
             <a href={MCP_DOCS_URL} target="_blank" rel="noopener noreferrer">
               docs.bilauitmcuti.com/mcp-server
             </a>
