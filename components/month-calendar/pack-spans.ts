@@ -193,13 +193,13 @@ export function buildMonthSpans(
   return spans;
 }
 
+export function typeMatchesFilter(calendarId: CalendarId, filter: MonthFilterState): boolean {
+  if (filter.only) return calendarId === filter.only;
+  return filter.enabled[calendarId];
+}
+
 export function spanMatchesFilter(span: MonthSpan, filter: MonthFilterState): boolean {
-  if (filter.only) {
-    if (span.calendarId !== filter.only) return false;
-  } else if (!filter.enabled[span.calendarId]) {
-    return false;
-  }
-  return true;
+  return typeMatchesFilter(span.calendarId, filter);
 }
 
 export function spansOnDate(spans: MonthSpan[], date: string): MonthSpan[] {

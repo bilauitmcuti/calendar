@@ -1,5 +1,5 @@
 import type { PublicHolidayRow, ProgramOptionRow, SessionOptionRow, DefaultSessionMap } from "@/lib/calendar-api";
-import type { Activity } from "@/lib/data";
+import type { Activity, TbaActivity } from "@/lib/data";
 import type { ProgramValue } from "@/lib/route-utils";
 import type { MonthView } from "@/lib/month-routes";
 
@@ -12,6 +12,7 @@ export interface MonthCalendarPayload {
   focusDate?: string;
   today: string;
   activities: Activity[];
+  tbaActivities: TbaActivity[];
   lectureWeekByDate: Record<string, number>;
   holidays: PublicHolidayRow[];
   sessionOptions: SessionOptionRow[];

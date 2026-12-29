@@ -34,6 +34,12 @@ export interface Activity {
 import { getSnapshot as getCalendarSnapshot } from "./calendar-store";
 import { FALLBACK_DEFAULT_SESSION_MAP } from "./calendar-api";
 
+/** Announced by UiTM without a date yet ("Akan dimaklumkan"). */
+export type TbaActivity = Omit<
+  Activity,
+  'startDate' | 'endDate' | 'regionalStartDate' | 'regionalEndDate' | 'duration'
+>;
+
 export type SessionId = string;
 
 /** When API meta has not loaded yet (SSR / first paint). Group B homepage default. */
@@ -49,7 +55,7 @@ export function getProgramOptions(): Array<{ label: string; value: string; group
   return getCalendarSnapshot().programOptions;
 }
 
-function getSessionsData(): Record<string, { activities: Activity[] }> {
+function getSessionsData(): Record<string, { activities: Activity[]; tbaActivities?: TbaActivity[] }> {
   return getCalendarSnapshot().sessions;
 }
 
@@ -443,7 +449,7 @@ const mergedPartTimeBadgeConfig: ProgramBadgeConfig = {
   textClass: programBadgeConfigMap.DiplomaPartTime.textClass,
 };
 
-export function getProgramBadgeConfig(activity: Activity): ProgramBadgeConfig | null {
+export function getProgramBadgeConfig(activity: TbaActivity): ProgramBadgeConfig | null {
   if (activity.allStudents && !activity.general) return allStudentsBadgeConfig;
   if (activity.programType && activity.programType in programBadgeConfigMap) {
     return programBadgeConfigMap[activity.programType];
@@ -468,7 +474,7 @@ function collapsePartTimeBadges(configs: ProgramBadgeConfig[]): ProgramBadgeConf
 
 /** Get badge configs for activities with programTypes. For "All" view returns all; for specific program returns single if in list. */
 export function getProgramBadgesConfig(
-  activity: Activity,
+  activity: TbaActivity,
   selectedProgram: string
 ): ProgramBadgeConfig[] {
   if (activity.programTypes?.length) {
@@ -525,21 +531,21 @@ export interface ActivityFilterOptions {
   showBreak?: boolean;
 }
 
-function isShortSemesterActivity(activity: Activity): boolean {
+function isShortSemesterActivity(activity: TbaActivity): boolean {
   return (
     activity.type === "lecture" &&
     (activity.name.includes("Short Semester") || activity.name.includes("Semester Pendek"))
   );
 }
 
-function isIntersessionActivity(activity: Activity): boolean {
+function isIntersessionActivity(activity: TbaActivity): boolean {
   return (
     activity.type === "lecture" &&
     (activity.name.includes("Intersession Classes") || activity.name.includes("Intersesi"))
   );
 }
 
-function isOthersExamActivity(activity: Activity): boolean {
+function isOthersExamActivity(activity: TbaActivity): boolean {
   return (
     activity.type === "examination" &&
     (activity.name.includes("Khas") ||
@@ -554,7 +560,7 @@ function isOthersExamActivity(activity: Activity): boolean {
  * Short-sem / intersession / other-exam use their own toggles (not gated by lecture/exam).
  */
 export function shouldIncludeActivity(
-  activity: Activity,
+  activity: TbaActivity,
   filters: ActivityFilterOptions
 ): boolean {
   const {
@@ -591,6 +597,28 @@ export function shouldIncludeActivity(
   }
   if (activity.programType && activity.programType !== selectedProgram) return false;
   return true;
+}
+
+export interface TbaSessionGroup {
+  sessionId: SessionId;
+  label: string;
+  activities: TbaActivity[];
+}
+
+/** Undated activities per selected session, filtered like dated ones. Sessions with none are left out. */
+export function getTbaGroupsForSessions(
+  sessionIds: SessionId[],
+  filters: ActivityFilterOptions
+): TbaSessionGroup[] {
+  return sessionIds.flatMap((sessionId) => {
+    const group = getGroupFromSession(sessionId);
+    const activities = (getSessionsData()[sessionId]?.tbaActivities ?? []).filter(
+      (activity) => activity.group === group && shouldIncludeActivity(activity, filters)
+    );
+    if (activities.length === 0) return [];
+    const label = getSessionOptions().find((s) => s.id === sessionId)?.label ?? sessionId;
+    return [{ sessionId, label, activities }];
+  });
 }
 
 /**

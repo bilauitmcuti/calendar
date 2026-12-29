@@ -40,6 +40,7 @@ export async function loadMonthCalendar(params: {
 
   const programQuery = calendarProgramQueryForRoute(params.program);
   let activities: MonthCalendarPayload["activities"] = [];
+  let tbaActivities: MonthCalendarPayload["tbaActivities"] = [];
   let lectureWeekByDate: Record<string, number> = {};
   let error: string | undefined;
 
@@ -50,6 +51,7 @@ export async function loadMonthCalendar(params: {
       program: group === "B" ? programQuery : undefined,
     });
     activities = session.activities;
+    tbaActivities = session.tbaActivities;
     lectureWeekByDate = session.lectureWeekByDate ?? {};
   } catch (caught) {
     error = caught instanceof Error ? caught.message : "Could not load this session";
@@ -65,6 +67,7 @@ export async function loadMonthCalendar(params: {
     focusDate,
     today,
     activities,
+    tbaActivities,
     lectureWeekByDate,
     holidays,
     sessionOptions: meta.sessionOptions,

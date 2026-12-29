@@ -17,7 +17,7 @@ import {
 } from "@/lib/calendar-api";
 import { resolveSessionsForProgram } from "@/lib/calendar-session-resolve";
 import { getSnapshot, mergeLectureWeekForSession, mergeSessions, setMeta } from "@/lib/calendar-store";
-import type { Activity, SessionId } from "@/lib/data";
+import type { SessionId } from "@/lib/data";
 import type { ProgramValue } from "@/lib/route-utils";
 
 const SESSION_NOTICE =
@@ -267,7 +267,7 @@ export function CalendarDataGate({
           return;
         }
 
-        const merges: Record<string, { activities: Activity[] }> = {};
+        const merges: ReturnType<typeof getSnapshot>["sessions"] = {};
         let fetchAdjusted = false;
 
         await Promise.all(
@@ -278,7 +278,10 @@ export function CalendarDataGate({
                 group,
                 program: group === "B" ? (programQ ?? "All") : undefined,
               });
-              merges[sid] = { activities: sessionResult.activities };
+              merges[sid] = {
+                activities: sessionResult.activities,
+                tbaActivities: sessionResult.tbaActivities,
+              };
               if (sessionResult.lectureWeekByDate) {
                 mergeLectureWeekForSession(sid, sessionResult.lectureWeekByDate);
               }
@@ -295,7 +298,10 @@ export function CalendarDataGate({
                   group,
                   program: group === "B" ? (programQ ?? "All") : undefined,
                 });
-                merges[fallback] = { activities: sessionResult.activities };
+                merges[fallback] = {
+                  activities: sessionResult.activities,
+                  tbaActivities: sessionResult.tbaActivities,
+                };
                 if (sessionResult.lectureWeekByDate) {
                   mergeLectureWeekForSession(fallback, sessionResult.lectureWeekByDate);
                 }

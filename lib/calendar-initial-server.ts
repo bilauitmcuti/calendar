@@ -13,7 +13,7 @@ import { mergeLectureWeekRecords } from "@/lib/lecture-weeks-resolve";
 import { resolveSessionsForProgram } from "@/lib/calendar-session-resolve";
 import { fetchMetaCachedEntireForRsc } from "@/lib/calendar-server-meta";
 import type { CalendarSnapshot } from "@/lib/calendar-store";
-import type { Activity, SessionId } from "@/lib/data";
+import type { SessionId } from "@/lib/data";
 import {
   getGroupFromProgram,
   getSessionMemoryKey,
@@ -129,7 +129,7 @@ export async function loadInitialCalendarSnapshot(params: {
       sessionOptions: meta.sessionOptions,
       programOptions: meta.programOptions,
       defaultSession: meta.defaultSession,
-      sessions: {} as Record<string, { activities: Activity[] }>,
+      sessions: {} as CalendarSnapshot["sessions"],
       lectureWeekByDate: {} as Record<string, number>,
       lectureWeekBySession: {} as Record<string, Record<string, number>>,
     };
@@ -156,7 +156,7 @@ export async function loadInitialCalendarSnapshot(params: {
             sessionId: sid,
             group: g,
             program: g === "B" ? (programQ ?? "All") : undefined,
-          }).catch((): CalendarSessionResult => ({ activities: [] }));
+          }).catch((): CalendarSessionResult => ({ activities: [], tbaActivities: [] }));
           return [sid, result] as const;
         })
       ),
@@ -170,11 +170,14 @@ export async function loadInitialCalendarSnapshot(params: {
       ),
     ]);
 
-    const merges: Record<string, { activities: Activity[] }> = {};
+    const merges: CalendarSnapshot["sessions"] = {};
     const lectureWeekBySession: Record<string, Record<string, number>> = {};
     const weekRecords: Record<string, number>[] = [];
     for (const [sid, payload] of sessionResults) {
-      merges[sid] = { activities: payload.activities };
+      merges[sid] = {
+        activities: payload.activities,
+        tbaActivities: payload.tbaActivities,
+      };
       if (payload.lectureWeekByDate) {
         lectureWeekBySession[sid] = payload.lectureWeekByDate;
         weekRecords.push(payload.lectureWeekByDate);

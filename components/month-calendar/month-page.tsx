@@ -38,6 +38,7 @@ import {
   packMonth,
   shiftMonth,
   spanMatchesFilter,
+  typeMatchesFilter,
   spansOnDate,
   type MonthFilterState,
 } from "@/components/month-calendar/pack-spans";
@@ -489,6 +490,7 @@ export function MonthPage({ payload }: MonthPageProps) {
                     program={frame.program}
                     selectedDate={selectedDate}
                     spans={visibleSpans}
+                    tbaActivities={frame.tbaActivities.filter((item) => typeMatchesFilter(item.type, filter))}
                     onSelectDate={selectDate}
                   />
                 </div>
@@ -500,6 +502,7 @@ export function MonthPage({ payload }: MonthPageProps) {
                 today={payload.today}
                 program={frame.program}
                 spans={daySpans}
+                tbaActivities={dayPanelTba(frame, filter)}
                 lectureWeek={lectureWeek}
                 className="h-full min-h-0 w-full"
               />
@@ -548,6 +551,7 @@ export function MonthPage({ payload }: MonthPageProps) {
             today={payload.today}
             program={payload.program}
             spans={daySpans}
+            tbaActivities={dayPanelTba(payload, filter)}
             lectureWeek={lectureWeek}
             className="h-full"
             onClose={() => setDayOpen(false)}
@@ -556,6 +560,12 @@ export function MonthPage({ payload }: MonthPageProps) {
       </Drawer>
     </div>
   );
+}
+
+/** The Upcoming view already lists these, so the day panel only shows them beside the grid. */
+function dayPanelTba(payload: MonthCalendarPayload, filter: MonthFilterState) {
+  if (payload.view !== "grid") return [];
+  return payload.tbaActivities.filter((item) => typeMatchesFilter(item.type, filter));
 }
 
 function monthContentKey(payload: MonthCalendarPayload): string {
@@ -625,6 +635,7 @@ function MonthCards({
               program={payload.program}
               selectedDate={selectedDate}
               spans={spans}
+              tbaActivities={payload.tbaActivities.filter((item) => typeMatchesFilter(item.type, filter))}
               onSelectDate={onSelectDate}
             />
           </div>
@@ -636,6 +647,7 @@ function MonthCards({
           today={payload.today}
           program={payload.program}
           spans={daySpans}
+          tbaActivities={dayPanelTba(payload, filter)}
           lectureWeek={lectureWeek}
           className="h-full min-h-0 w-full"
         />
