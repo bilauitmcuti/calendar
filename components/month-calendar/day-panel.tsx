@@ -2,6 +2,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Calendar04Icon, PanelRightCloseIcon } from "@hugeicons/core-free-icons";
 import { cn } from "@/lib/utils";
 import type { ProgramValue } from "@/lib/route-utils";
+import type { TbaActivity } from "@/lib/data";
+import { TbaActivities } from "@/components/calendar/tba-activities";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
@@ -16,12 +18,13 @@ interface DayPanelProps {
   today: string;
   program: ProgramValue;
   spans: MonthSpan[];
+  tbaActivities?: TbaActivity[];
   lectureWeek?: number;
   className?: string;
   onClose?: () => void;
 }
 
-export function DayPanel({ date, today, program, spans, lectureWeek, className, onClose }: DayPanelProps) {
+export function DayPanel({ date, today, program, spans, tbaActivities = [], lectureWeek, className, onClose }: DayPanelProps) {
   const isToday = date === today;
   const eventCount = spans.length === 1 ? "1 event" : `${spans.length} events`;
   return (
@@ -58,7 +61,7 @@ export function DayPanel({ date, today, program, spans, lectureWeek, className, 
       <div
         className={cn(
           "min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3",
-          spans.length > 0 && "scroll-fade scrollbar-thin",
+          (spans.length > 0 || tbaActivities.length > 0) && "scroll-fade scrollbar-thin",
           spans.length === 0 && "flex flex-col"
         )}
       >
@@ -83,6 +86,11 @@ export function DayPanel({ date, today, program, spans, lectureWeek, className, 
             ))}
           </ul>
         )}
+        <TbaActivities
+          groups={[{ sessionId: "current", label: "", activities: tbaActivities }]}
+          program={program}
+          className="mt-6 shrink-0 border-t border-border pt-4"
+        />
       </div>
     </section>
   );

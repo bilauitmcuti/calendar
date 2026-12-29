@@ -1,4 +1,4 @@
-import type { Activity } from "./data";
+import type { Activity, TbaActivity } from "./data";
 import type {
   DefaultSessionMap,
   ProgramOptionRow,
@@ -11,7 +11,7 @@ export interface CalendarSnapshot {
   sessionOptions: SessionOptionRow[];
   programOptions: ProgramOptionRow[];
   defaultSession: DefaultSessionMap;
-  sessions: Record<string, { activities: Activity[] }>;
+  sessions: Record<string, { activities: Activity[]; tbaActivities?: TbaActivity[] }>;
   /** Merged union of all loaded sessions (legacy; prefer lectureWeekBySession + selected ids). */
   lectureWeekByDate: Record<string, number>;
   lectureWeekBySession: Record<string, Record<string, number>>;
@@ -81,7 +81,7 @@ export function setMeta(meta: {
 }
 
 export function mergeSessions(
-  partial: Record<string, { activities: Activity[] }>
+  partial: CalendarSnapshot["sessions"]
 ): void {
   snapshot = {
     ...snapshot,

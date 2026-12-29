@@ -1,4 +1,4 @@
-import type { Activity, ActivityType } from "./data";
+import type { Activity, ActivityType, TbaActivity } from "./data";
 import { applyGroupASessionsToMeta } from "./group-a-sessions";
 
 export interface SessionOptionRow {
@@ -72,27 +72,24 @@ function isActivityType(value: string): value is ActivityType {
   );
 }
 
-/** Normalize API activity row to our Activity shape. */
-function normalizeApiActivity(raw: Record<string, unknown>): Activity {
+function asRecord(row: unknown): Record<string, unknown> {
+  return typeof row === "object" && row ? (row as Record<string, unknown>) : {};
+}
+
+/** Fields shared by dated and undated rows. */
+function normalizeApiTbaActivity(raw: Record<string, unknown>): TbaActivity {
   const typeRaw = String(raw.type ?? "other");
   const type: ActivityType = isActivityType(typeRaw) ? typeRaw : "other";
   const group =
     raw.group === "A" || raw.group === "B" ? raw.group : undefined;
 
-  const activity: Activity = {
+  const activity: TbaActivity = {
     name: String(raw.name ?? ""),
-    startDate: String(raw.startDate ?? ""),
     type,
   };
 
   if (group) activity.group = group;
-  if (raw.endDate != null) activity.endDate = String(raw.endDate);
   if (raw.details != null) activity.details = String(raw.details);
-  if (raw.duration != null) activity.duration = String(raw.duration);
-  if (raw.regionalStartDate != null)
-    activity.regionalStartDate = String(raw.regionalStartDate);
-  if (raw.regionalEndDate != null)
-    activity.regionalEndDate = String(raw.regionalEndDate);
   if (raw.programType != null) {
     activity.programType = raw.programType as Activity["programType"];
   }
@@ -103,6 +100,23 @@ function normalizeApiActivity(raw: Record<string, unknown>): Activity {
   if (typeof raw.general === "boolean") activity.general = raw.general;
   if (Array.isArray(raw.states)) activity.states = raw.states.map(String);
   if (Array.isArray(raw.programs)) activity.programs = raw.programs.map(String);
+
+  return activity;
+}
+
+/** Normalize API activity row to our Activity shape. */
+function normalizeApiActivity(raw: Record<string, unknown>): Activity {
+  const activity: Activity = {
+    ...normalizeApiTbaActivity(raw),
+    startDate: String(raw.startDate ?? ""),
+  };
+
+  if (raw.endDate != null) activity.endDate = String(raw.endDate);
+  if (raw.duration != null) activity.duration = String(raw.duration);
+  if (raw.regionalStartDate != null)
+    activity.regionalStartDate = String(raw.regionalStartDate);
+  if (raw.regionalEndDate != null)
+    activity.regionalEndDate = String(raw.regionalEndDate);
 
   return activity;
 }
@@ -233,20 +247,20 @@ export interface FetchCalendarSessionParams {
 
 export interface CalendarSessionResult {
   activities: Activity[];
+  tbaActivities: TbaActivity[];
   lectureWeekByDate?: Record<string, number>;
 }
 
 export function parseCalendarSessionResponse(data: unknown): CalendarSessionResult {
   if (!data || typeof data !== "object") {
-    return { activities: [] };
+    return { activities: [], tbaActivities: [] };
   }
   const o = data as Record<string, unknown>;
   const activities = Array.isArray(o.activities)
-    ? o.activities.map((row) =>
-        normalizeApiActivity(
-          typeof row === "object" && row ? (row as Record<string, unknown>) : {}
-        )
-      )
+    ? o.activities.map((row) => normalizeApiActivity(asRecord(row)))
+    : [];
+  const tbaActivities = Array.isArray(o.tbaActivities)
+    ? o.tbaActivities.map((row) => normalizeApiTbaActivity(asRecord(row)))
     : [];
 
   let lectureWeekByDate: Record<string, number> | undefined;
@@ -264,7 +278,7 @@ export function parseCalendarSessionResponse(data: unknown): CalendarSessionResu
     }
   }
 
-  return { activities, lectureWeekByDate };
+  return { activities, tbaActivities, lectureWeekByDate };
 }
 
 /** Concurrent callers with the same URL share one in-flight request (e.g. Strict Mode). */

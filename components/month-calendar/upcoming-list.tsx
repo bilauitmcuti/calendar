@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Layers01Icon } from "@hugeicons/core-free-icons";
 import { cn } from "@/lib/utils";
+import { TbaActivities } from "@/components/calendar/tba-activities";
+import type { TbaActivity } from "@/lib/data";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { formatMonthTitle } from "@/components/month-calendar/calendar-style";
 import { MonthEventDetails } from "@/components/month-calendar/month-event-details";
@@ -17,10 +19,11 @@ interface UpcomingListProps {
   program: ProgramValue;
   selectedDate: string;
   spans: MonthSpan[];
+  tbaActivities: TbaActivity[];
   onSelectDate: (date: string) => void;
 }
 
-export function UpcomingList({ month, today, program, selectedDate, spans, onSelectDate }: UpcomingListProps) {
+export function UpcomingList({ month, today, program, selectedDate, spans, tbaActivities, onSelectDate }: UpcomingListProps) {
   const groups = groupUpcoming(spans, month);
   const anchorDate =
     groups.find((group) => group.date >= today)?.date ?? groups[groups.length - 1]?.date;
@@ -50,7 +53,7 @@ export function UpcomingList({ month, today, program, selectedDate, spans, onSel
       <div
         className={cn(
           "mx-auto flex w-full max-w-[1000px] flex-col gap-6 px-4 py-3 sm:px-6 lg:px-4",
-          groups.length === 0 && "min-h-full flex-1"
+          groups.length === 0 && tbaActivities.length === 0 && "min-h-full flex-1"
         )}
       >
         {groups.length === 0 ? (
@@ -99,6 +102,10 @@ export function UpcomingList({ month, today, program, selectedDate, spans, onSel
             ))}
           </div>
         )}
+        <TbaActivities
+          groups={[{ sessionId: "current", label: "", activities: tbaActivities }]}
+          program={program}
+        />
       </div>
     </div>
   );

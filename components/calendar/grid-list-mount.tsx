@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { TbaActivities } from '@/components/calendar/tba-activities';
 import { ListView } from '@/components/list-view';
 import { GridView } from '@/components/grid-view';
 import {
@@ -10,6 +11,7 @@ import {
 import { useCalendarHydrationVersion } from '@/components/calendar-hydration-context';
 import { usePublicHolidaysForSessions } from '@/components/calendar/use-public-holidays-for-sessions';
 import { getSnapshot, subscribe } from '@/lib/calendar-store';
+import { getTbaGroupsForSessions } from '@/lib/data';
 import type { PublicHolidaysByYear } from '@/lib/public-holidays-for-view';
 import type { ViewMode } from '@/app/page';
 
@@ -66,6 +68,16 @@ export function CalendarGridListMount({
     calendarDataVersion
   );
   const holidaysByDate = showBreak ? holidaysByDateAll : {};
+  const tbaGroups = getTbaGroupsForSessions(calendarDataSessions, {
+    selectedProgram: calendarDataProgram,
+    showRegistration,
+    showLecture,
+    showSemesterPendek,
+    showKuliahIntersesi,
+    showExamination,
+    showOthersExams,
+    showBreak,
+  });
 
   const sharedViewProps = {
     selectedProgram: calendarDataProgram,
@@ -94,6 +106,12 @@ export function CalendarGridListMount({
           style={{ display: activeViewMode === 'list' ? 'block' : 'none' }}
         >
           <ListView {...sharedViewProps} />
+          <TbaActivities
+            groups={tbaGroups}
+            program={calendarDataProgram}
+            showSessionLabels={calendarDataSessions.length > 1}
+            className="mt-10"
+          />
         </div>
       )}
       {(bothViewsMounted || activeViewMode === 'grid') && (
