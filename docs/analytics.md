@@ -29,6 +29,7 @@ Client code uses [`lib/zaraz.ts`](../lib/zaraz.ts) (`trackZarazEvent`, `ZARAZ_EV
 | `engagementRating` | `engagement_rating` | Star rating submitted |
 | `engagementShare` | `engagement_share` | Share/copy link from prompt |
 | `engagementFeedbackClick` | `engagement_feedback_click` | User taps “Send feedback” in prompt |
+| `anniversaryShare` | `anniversary_share` | Share button on the 1-year banner (`method`: shared, copied) |
 | `selectProgram` | `select_program` | User selects a program |
 | `selectSession` | `select_session` | User toggles a session |
 | `viewCalendarDate` | `view_calendar_date` | User opens a calendar day (drawer) |

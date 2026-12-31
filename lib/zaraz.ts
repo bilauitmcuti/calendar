@@ -14,6 +14,7 @@ export const ZARAZ_EVENTS = {
   engagementRating: "engagement_rating",
   engagementShare: "engagement_share",
   engagementFeedbackClick: "engagement_feedback_click",
+  anniversaryShare: "anniversary_share",
   selectProgram: "select_program",
   selectSession: "select_session",
   viewCalendarDate: "view_calendar_date",

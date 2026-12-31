@@ -8,6 +8,7 @@ import { SessionQueryConsumer } from '@/components/session-query-consumer';
 import { ShareUrlSync } from '@/components/share-url-sync';
 import { CalendarGridListMount } from '@/components/calendar/grid-list-mount';
 import { CalendarTodayFab } from '@/components/calendar/today-fab';
+import { AnniversaryBanner } from '@/components/anniversary-banner';
 import { SiteFooter } from '@/components/site-footer';
 import {
   getRoutePath,
@@ -617,6 +618,7 @@ export function SharedCalendarLayout({
         />
 
         <SiteFooter />
+        <AnniversaryBanner />
       </div>
     </div>
     </CalendarDataGate>
